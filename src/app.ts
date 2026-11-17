@@ -1,5 +1,5 @@
 import express, { Application, Request, Response } from "express";
-import { AppRouter } from "./router";
+import { AppRouter } from "./app/router";
 
 const app: Application = express();
 
