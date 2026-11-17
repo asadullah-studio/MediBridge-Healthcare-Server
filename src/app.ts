@@ -1,4 +1,5 @@
 import express, { Application, Request, Response } from "express";
+import { AppRouter } from "./router";
 
 const app: Application = express();
 
@@ -7,6 +8,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Middleware to parse JSON bodies
 app.use(express.json());
+
+// Import the AppRouter from the router module
+app.use("/api/v1", AppRouter);
 
 // Basic route
 app.get('/', (req: Request, res: Response) => {
