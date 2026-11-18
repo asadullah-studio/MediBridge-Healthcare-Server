@@ -1,48 +1,72 @@
 import { User, UserStatus } from "../../../generated/prisma/client";
 import { auth } from "../../lib/auth";
+import { prisma } from "../../lib/prisma";
 
 const register = async (payload: User & { password: string }) => {
+  const { name, email, password } = payload;
 
-    const {name, email, password} = payload 
+  const data = await auth.api.signUpEmail({
+    body: {
+      name,
+      email,
+      password,
+    },
+  });
 
-    const data = await auth.api.signUpEmail({
-        body: {
-            name,
-            email,
-            password
-        }
-    })
+  if (!data.user) {
+    throw new Error("User not created");
+  }
 
-    if(!data.user) {
-        throw new Error("User not created")
-    }
+  try {
+    const patient = await prisma.$transaction(async (tx) => {
+      const patientTx = await tx.patient.create({
+        data: {
+          name,
+          email,
+          userId: data.user.id,
+        },
+      });
 
-    return data
-}
+      return patientTx;
+    });
 
-const login = async (payload: { email: string, password: string }) => {
-    const { email, password } = payload
+    return {
+      ...data,
+      patient,
+    };
+  } catch (error) {
+    console.log("Transaction error : ", error);
+    await prisma.user.delete({
+        where: {
+            id: data.user.id,
+        },
+    });
+    throw new Error("Transaction failed, user deleted");
+  }
+};
 
-    const data = await auth.api.signInEmail({
-        body: {
-            email,
-            password
-        }
-    })
+const login = async (payload: { email: string; password: string }) => {
+  const { email, password } = payload;
 
-    if(data.user.status === UserStatus.BLOCKED){
-        throw new Error("User is blocked")
-    }
+  const data = await auth.api.signInEmail({
+    body: {
+      email,
+      password,
+    },
+  });
 
-    if(data.user.isDeleted || data.user.status === UserStatus.DELETED) {
-        throw new Error("User is deleted")
-    }
+  if (data.user.status === UserStatus.BLOCKED) {
+    throw new Error("User is blocked");
+  }
 
-    return data
-}
+  if (data.user.isDeleted || data.user.status === UserStatus.DELETED) {
+    throw new Error("User is deleted");
+  }
 
+  return data;
+};
 
 export const AuthService = {
-    register,
-    login
-}
+  register,
+  login,
+};

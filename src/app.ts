@@ -1,5 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import { AppRouter } from "./app/router";
+import globalErrorHandler from "./middleware/globalErrorHandler";
+import notFound from "./middleware/notFound";
 
 const app: Application = express();
 
@@ -16,5 +18,11 @@ app.use("/api/v1", AppRouter);
 app.get('/', (req: Request, res: Response) => {
   res.send('Hello, TypeScript + Express!');
 });
+
+//global error handler
+app.use(globalErrorHandler);
+
+// Handle 404 errors for undefined routes
+app.use(notFound)
 
 export default app;
