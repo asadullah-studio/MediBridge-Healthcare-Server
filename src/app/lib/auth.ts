@@ -25,7 +25,7 @@ export const auth = betterAuth({
                 defaultValue: UserStatus.ACTIVE,
                 required: true,
             },
-            needsPasswordChange: {
+            needPasswordChange: {
                 type: "boolean",
                 defaultValue: false,
                 required: true,
