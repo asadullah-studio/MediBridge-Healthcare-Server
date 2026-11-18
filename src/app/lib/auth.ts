@@ -2,9 +2,10 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import { Role, UserStatus } from "../../generated/prisma/enums";
+import { envConfig } from "../../config/envConfig";
 
 export const auth = betterAuth({
-    baseURL: process.env["AUTH_BASE_URL"] || "http://localhost:5000",
+    baseURL: envConfig.BETTER_AUTH_URL,
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "sqlite", ...etc
     }),
