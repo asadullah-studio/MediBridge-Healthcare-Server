@@ -1,7 +1,9 @@
+import { StatusCodes } from "http-status-codes";
 import { Role, Specialty } from "../../../generated/prisma/client";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
 import { ICreateDoctorPayload } from "./user.interface";
+import AppError from "../../../errorHelpers/AppError";
 
 const createDoctor = async (payload: ICreateDoctorPayload) => {
     const specialties: Specialty[] = []
@@ -14,7 +16,7 @@ const createDoctor = async (payload: ICreateDoctorPayload) => {
         })
 
         if(!specialty) {
-            throw new Error(`Specialty with id ${specialtyId} not found`);
+            throw new AppError(StatusCodes.NOT_FOUND, `Specialty with id ${specialtyId} not found`);
         }
 
         specialties.push(specialty);
@@ -27,7 +29,7 @@ const createDoctor = async (payload: ICreateDoctorPayload) => {
     })
 
     if(userExists) {
-        throw new Error(`User with email ${payload.doctor.email} already exists`);
+        throw new AppError(StatusCodes.CONFLICT, `User with email ${payload.doctor.email} already exists`);
     }
 
     const userData = await auth.api.signUpEmail({

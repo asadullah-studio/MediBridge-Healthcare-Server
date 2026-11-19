@@ -1,4 +1,6 @@
 import dotenv from "dotenv";
+import AppError from "../errorHelpers/AppError";
+import { StatusCodes } from "http-status-codes";
 
 dotenv.config();
 
@@ -22,7 +24,7 @@ const envVars = (): EnvConfig => {
 
     envVars.forEach(envVar => {
         if(!process.env[envVar]) {
-            throw new Error(`Missing environment variable: ${envVar} in .env file. Please add it to the .env file`);
+            throw new AppError(StatusCodes.NOT_FOUND, `Missing environment variable: ${envVar} in .env file. Please add it to the .env file`);
         }
     })
 

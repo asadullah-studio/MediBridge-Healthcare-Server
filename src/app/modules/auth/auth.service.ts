@@ -1,6 +1,8 @@
+import { StatusCodes } from "http-status-codes";
 import { User, UserStatus } from "../../../generated/prisma/client";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
+import AppError from "../../../errorHelpers/AppError";
 
 const register = async (payload: User & { password: string }) => {
   const { name, email, password } = payload;
@@ -14,7 +16,7 @@ const register = async (payload: User & { password: string }) => {
   });
 
   if (!data.user) {
-    throw new Error("User not created");
+    throw new AppError(StatusCodes.BAD_REQUEST, "User not created");
   }
 
   try {
@@ -41,7 +43,7 @@ const register = async (payload: User & { password: string }) => {
             id: data.user.id,
         },
     });
-    throw new Error("Transaction failed, user deleted");
+    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "Transaction failed, user deleted");
   }
 };
 
@@ -56,11 +58,11 @@ const login = async (payload: { email: string; password: string }) => {
   });
 
   if (data.user.status === UserStatus.BLOCKED) {
-    throw new Error("User is blocked");
+    throw new AppError(StatusCodes.FORBIDDEN, "User is blocked");
   }
 
   if (data.user.isDeleted || data.user.status === UserStatus.DELETED) {
-    throw new Error("User is deleted");
+    throw new AppError(StatusCodes.NOT_FOUND, "User is deleted");
   }
 
   return data;
