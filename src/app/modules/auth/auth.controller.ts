@@ -3,10 +3,16 @@ import catchAsync from "../../shared/catchAsync";
 import { AuthService } from "./auth.service";
 import sendRes from "../../shared/sendRes";
 import { StatusCodes } from "http-status-codes";
+import { tokenUtils } from "../../utils/token";
 
 const register = catchAsync(
     async (req: Request, res: Response) => {
         const result = await AuthService.register(req.body)
+        const { accessToken, refreshToken, token, ...rest} = result
+
+        tokenUtils.setAccessTokenCookie(res, accessToken)
+        tokenUtils.setRefreshTokenCookie(res, refreshToken)
+        tokenUtils.setBetterAuthSessionCookie(res, token as string)
 
         sendRes(res, {
             httpCode: StatusCodes.CREATED,
@@ -20,12 +26,22 @@ const register = catchAsync(
 const login = catchAsync(
     async (req: Request, res: Response) => {
         const result = await AuthService.login(req.body)
+        const { accessToken, refreshToken, token, ...rest} = result
+
+        tokenUtils.setAccessTokenCookie(res, accessToken)
+        tokenUtils.setRefreshTokenCookie(res, refreshToken)
+        tokenUtils.setBetterAuthSessionCookie(res, token)
 
         sendRes(res, {
             httpCode: StatusCodes.OK,
             success: true,
             message: "User logged in successfully",
-            data: result
+            data: {
+                token,
+                accessToken,
+                refreshToken,
+                ...rest
+            }
         })
     }
 )

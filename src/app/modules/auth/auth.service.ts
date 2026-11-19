@@ -2,7 +2,8 @@ import { StatusCodes } from "http-status-codes";
 import { User, UserStatus } from "../../../generated/prisma/client";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
-import AppError from "../../../errorHelpers/AppError";
+import AppError from "../../errorHelpers/AppError";
+import { tokenUtils } from "../../utils/token";
 
 const register = async (payload: User & { password: string }) => {
   const { name, email, password } = payload;
@@ -32,18 +33,43 @@ const register = async (payload: User & { password: string }) => {
       return patientTx;
     });
 
+    const accessToken = tokenUtils.getAccessToken({
+      userId: data.user.id,
+      role: data.user.role,
+      name: data.user.name,
+      email: data.user.email,
+      status: data.user.status,
+      isDeleted: data.user.isDeleted,
+      emailVerified: data.user.emailVerified,
+    });
+
+    const refreshToken = tokenUtils.getRefreshToken({
+      userId: data.user.id,
+      role: data.user.role,
+      name: data.user.name,
+      email: data.user.email,
+      status: data.user.status,
+      isDeleted: data.user.isDeleted,
+      emailVerified: data.user.emailVerified,
+    });
+
     return {
+      accessToken,
+      refreshToken,
       ...data,
       patient,
     };
   } catch (error) {
     console.log("Transaction error : ", error);
     await prisma.user.delete({
-        where: {
-            id: data.user.id,
-        },
+      where: {
+        id: data.user.id,
+      },
     });
-    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "Transaction failed, user deleted");
+    throw new AppError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Transaction failed, user deleted",
+    );
   }
 };
 
@@ -65,7 +91,31 @@ const login = async (payload: { email: string; password: string }) => {
     throw new AppError(StatusCodes.NOT_FOUND, "User is deleted");
   }
 
-  return data;
+  const accessToken = tokenUtils.getAccessToken({
+    userId: data.user.id,
+    role: data.user.role,
+    name: data.user.name,
+    email: data.user.email,
+    status: data.user.status,
+    isDeleted: data.user.isDeleted,
+    emailVerified: data.user.emailVerified,
+  });
+
+  const refreshToken = tokenUtils.getRefreshToken({
+    userId: data.user.id,
+    role: data.user.role,
+    name: data.user.name,
+    email: data.user.email,
+    status: data.user.status,
+    isDeleted: data.user.isDeleted,
+    emailVerified: data.user.emailVerified,
+  });
+
+  return {
+    ...data,
+    accessToken,
+    refreshToken,
+  };
 };
 
 export const AuthService = {
