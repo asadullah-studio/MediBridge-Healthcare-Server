@@ -4,6 +4,7 @@ import { AuthService } from "./auth.service";
 import sendRes from "../../shared/sendRes";
 import { StatusCodes } from "http-status-codes";
 import { tokenUtils } from "../../utils/token";
+import { IRequestUser } from "../../interface/requestUser.interface";
 
 const register = catchAsync(
     async (req: Request, res: Response) => {
@@ -46,7 +47,22 @@ const login = catchAsync(
     }
 )
 
+const getMe = catchAsync(
+    async (req: Request, res: Response) => {
+        const user = req.user
+        const result = await AuthService.getMe(user as IRequestUser)
+
+        sendRes(res, {
+            httpCode: StatusCodes.OK,
+            success: true,
+            message: "User fetched successfully",
+            data: result
+        })
+    }
+)
+
 export const AuthController = {
     register,
-    login
+    login,
+    getMe,
 }

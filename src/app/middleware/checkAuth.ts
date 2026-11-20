@@ -62,6 +62,12 @@ const checkAuth = (...authRoles: Role[]) => {
           if (authRoles.length && !authRoles.includes(user.role)) {
             throw new AppError(StatusCodes.FORBIDDEN, "Forbidden - User does not have the required role");
           }
+
+          req.user = {
+            userId: user.id,
+            role: user.role,
+            email: user.email,
+          }
         }
       }
 
