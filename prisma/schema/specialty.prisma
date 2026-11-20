@@ -9,8 +9,8 @@ model Specialty {
     deletedAt         DateTime?
     doctorSpecialties DoctorSpecialty[]
 
+    @@index([isDeleted], name: "idx_specialty_isDeleted")
     @@index([title], name: "idx_specialty_title")
-    @@index([isDeleted], name: "idx_specialty_is_deleted")
     @@map("specialties")
 }
 
