@@ -6,95 +6,154 @@ import { StatusCodes } from "http-status-codes";
 import { tokenUtils } from "../../utils/token";
 import { IRequestUser } from "../../interface/requestUser.interface";
 import AppError from "../../errorHelpers/AppError";
+import { cookieUtils } from "../../utils/cookie";
 
-const register = catchAsync(
+const register = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.register(req.body);
+  const { accessToken, refreshToken, token, ...rest } = result;
+
+  tokenUtils.setAccessTokenCookie(res, accessToken);
+  tokenUtils.setRefreshTokenCookie(res, refreshToken);
+  tokenUtils.setBetterAuthSessionCookie(res, token as string);
+
+  sendRes(res, {
+    httpCode: StatusCodes.CREATED,
+    success: true,
+    message: "User created successfully",
+    data: result,
+  });
+});
+
+const login = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.login(req.body);
+  const { accessToken, refreshToken, token, ...rest } = result;
+
+  tokenUtils.setAccessTokenCookie(res, accessToken);
+  tokenUtils.setRefreshTokenCookie(res, refreshToken);
+  tokenUtils.setBetterAuthSessionCookie(res, token);
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "User logged in successfully",
+    data: {
+      token,
+      accessToken,
+      refreshToken,
+      ...rest,
+    },
+  });
+});
+
+const getMe = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const result = await AuthService.getMe(user as IRequestUser);
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "User fetched successfully",
+    data: result,
+  });
+});
+
+const getNewToken = catchAsync(async (req: Request, res: Response) => {
+  const refreshToken = req.cookies.refreshToken;
+  const betterAuthSessionToken = req.cookies["better-auth.session_token"];
+
+  if (!refreshToken) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "Refresh token is missing");
+  }
+
+  const result = await AuthService.getNewToken(
+    refreshToken,
+    betterAuthSessionToken,
+  );
+
+  const {
+    accessToken,
+    refreshToken: newRefreshToken,
+    sessionToken: newSessionToken,
+  } = result;
+
+  tokenUtils.setAccessTokenCookie(res, accessToken);
+  tokenUtils.setRefreshTokenCookie(res, newRefreshToken);
+  tokenUtils.setBetterAuthSessionCookie(res, newSessionToken);
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "New token generated successfully",
+    data: {
+      accessToken,
+      refreshToken: newRefreshToken,
+      sessionToken: newSessionToken,
+    },
+  });
+});
+
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+  const payload = req.body;
+  const betterAuthSessionToken = req.cookies["better-auth.session_token"];
+
+  const result = await AuthService.changePassword(
+    payload,
+    betterAuthSessionToken,
+  );
+
+  const { accessToken, refreshToken: newRefreshToken, token } = result;
+
+  tokenUtils.setAccessTokenCookie(res, accessToken);
+  tokenUtils.setRefreshTokenCookie(res, newRefreshToken);
+  tokenUtils.setBetterAuthSessionCookie(res, token as string);
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "Password changed successfully",
+    data: result,
+  })
+});
+
+
+const logOutUser = catchAsync(
     async (req: Request, res: Response) => {
-        const result = await AuthService.register(req.body)
-        const { accessToken, refreshToken, token, ...rest} = result
-
-        tokenUtils.setAccessTokenCookie(res, accessToken)
-        tokenUtils.setRefreshTokenCookie(res, refreshToken)
-        tokenUtils.setBetterAuthSessionCookie(res, token as string)
-
-        sendRes(res, {
-            httpCode: StatusCodes.CREATED,
-            success: true,
-            message: "User created successfully",
-            data: result
-        })
-    }
-)
-
-const login = catchAsync(
-    async (req: Request, res: Response) => {
-        const result = await AuthService.login(req.body)
-        const { accessToken, refreshToken, token, ...rest} = result
-
-        tokenUtils.setAccessTokenCookie(res, accessToken)
-        tokenUtils.setRefreshTokenCookie(res, refreshToken)
-        tokenUtils.setBetterAuthSessionCookie(res, token)
-
-        sendRes(res, {
-            httpCode: StatusCodes.OK,
-            success: true,
-            message: "User logged in successfully",
-            data: {
-                token,
-                accessToken,
-                refreshToken,
-                ...rest
-            }
-        })
-    }
-)
-
-const getMe = catchAsync(
-    async (req: Request, res: Response) => {
-        const user = req.user
-        const result = await AuthService.getMe(user as IRequestUser)
-
-        sendRes(res, {
-            httpCode: StatusCodes.OK,
-            success: true,
-            message: "User fetched successfully",
-            data: result
-        })
-    }
-)
-
-const getNewToken = catchAsync(
-    async (req: Request, res: Response) => {
-        const refreshToken = req.cookies.refreshToken;
         const betterAuthSessionToken = req.cookies["better-auth.session_token"];
 
-        if(!refreshToken) {
-            throw new AppError(StatusCodes.UNAUTHORIZED, "Refresh token is missing");
-        }
+        const result = await AuthService.logOutUser(betterAuthSessionToken);
 
-        const result = await AuthService.getNewToken(refreshToken, betterAuthSessionToken);
+        cookieUtils.clearCookie(res, "accessToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        });
 
-        const { accessToken, refreshToken: newRefreshToken, sessionToken: newSessionToken } = result;
+        cookieUtils.clearCookie(res, "refreshToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        });
 
-        tokenUtils.setAccessTokenCookie(res, accessToken);
-        tokenUtils.setRefreshTokenCookie(res, newRefreshToken);
-        tokenUtils.setBetterAuthSessionCookie(res, newSessionToken);
+        cookieUtils.clearCookie(res, "better-auth.session_token", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        });
 
         sendRes(res, {
             httpCode: StatusCodes.OK,
             success: true,
-            message: "New token generated successfully",
-            data: {
-                accessToken,
-                refreshToken: newRefreshToken,
-                sessionToken: newSessionToken,
-            }
-        })
+            message: "User logged out successfully",
+            data: result,
+        });
     }
 )
 
 export const AuthController = {
-    register,
-    login,
-    getMe,
-    getNewToken,
-}
+  register,
+  login,
+  getMe,
+  getNewToken,
+  changePassword,
+  logOutUser,
+};

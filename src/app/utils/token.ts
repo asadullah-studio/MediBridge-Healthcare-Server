@@ -23,37 +23,36 @@ const getRefreshToken = (payload: JwtPayload) => {
 };
 
 const setAccessTokenCookie = (res: Response, token: string) => {
-    cookieUtils.setCookie(res, "accessToken", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge:  24 * 60 * 60 * 1000, // 1 day
-    })
-}
+  cookieUtils.setCookie(res, "accessToken", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000, // 1 day
+  });
+};
 
 const setRefreshTokenCookie = (res: Response, token: string) => {
-    cookieUtils.setCookie(res, "refreshToken", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge:  7 * 24 * 60 * 60 * 1000, // 7 days
-    })
-}
+  cookieUtils.setCookie(res, "refreshToken", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+};
 
 const setBetterAuthSessionCookie = (res: Response, token: string) => {
-    cookieUtils.setCookie(res, "better-auth.session_token", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge:  7 * 24 * 60 * 60 * 1000, // 7 days
-    })
-}
-
+  cookieUtils.setCookie(res, "better-auth.session_token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000, // 1 day 
+  });
+};
 
 export const tokenUtils = {
-    getAccessToken,
-    getRefreshToken,
-    setAccessTokenCookie,
-    setRefreshTokenCookie,
-    setBetterAuthSessionCookie
-}
+  getAccessToken,
+  getRefreshToken,
+  setAccessTokenCookie,
+  setRefreshTokenCookie,
+  setBetterAuthSessionCookie,
+};

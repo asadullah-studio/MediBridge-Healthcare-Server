@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import { Role, UserStatus } from "../../generated/prisma/enums";
 import { envConfig } from "../config/envConfig";
+import { bearer } from "better-auth/plugins";
 
 export const auth = betterAuth({
   baseURL: envConfig.BETTER_AUTH_URL,
@@ -50,6 +51,10 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 24 * 60 * 60, // 1 day in seconds
-    }
-  }
+    },
+  },
+
+  plugins: [
+    bearer()
+  ]
 });
