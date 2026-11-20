@@ -17,6 +17,54 @@ const getAllDoctors = catchAsync(
     }
 )
 
+const getDoctorById = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const result = await doctorService.getDoctorById(id as string);
+
+        sendRes(res, {
+            httpCode: StatusCodes.OK,
+            success: true,
+            message: "Doctor fetched successfully",
+            data: result
+        })
+    }
+)
+
+const updateDoctor = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const payload = req.body;
+
+        const updateDoctor =  await doctorService.updateDoctor(id as string, payload);
+
+        sendRes(res, {
+            httpCode: StatusCodes.OK,
+            success: true,
+            message: "Doctor updated successfully",
+            data: updateDoctor
+        })
+    }
+)
+
+const deleteDoctor = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+
+        const result = await doctorService.deleteDoctor(id as string);
+
+        sendRes(res, {
+            httpCode: StatusCodes.OK,
+            success: true,
+            message: "Doctor deleted successfully",
+            data: result,
+        })
+    }
+)
+
 export const doctorController = {
-    getAllDoctors
+    getAllDoctors,
+    getDoctorById,
+    updateDoctor,
+    deleteDoctor
 }
