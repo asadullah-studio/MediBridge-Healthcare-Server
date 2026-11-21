@@ -112,42 +112,50 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
     success: true,
     message: "Password changed successfully",
     data: result,
-  })
+  });
 });
 
+const logOutUser = catchAsync(async (req: Request, res: Response) => {
+  const betterAuthSessionToken = req.cookies["better-auth.session_token"];
 
-const logOutUser = catchAsync(
-    async (req: Request, res: Response) => {
-        const betterAuthSessionToken = req.cookies["better-auth.session_token"];
+  const result = await AuthService.logOutUser(betterAuthSessionToken);
 
-        const result = await AuthService.logOutUser(betterAuthSessionToken);
+  cookieUtils.clearCookie(res, "accessToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
 
-        cookieUtils.clearCookie(res, "accessToken", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-        });
+  cookieUtils.clearCookie(res, "refreshToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
 
-        cookieUtils.clearCookie(res, "refreshToken", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-        });
+  cookieUtils.clearCookie(res, "better-auth.session_token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
 
-        cookieUtils.clearCookie(res, "better-auth.session_token", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-        });
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "User logged out successfully",
+    data: result,
+  });
+});
 
-        sendRes(res, {
-            httpCode: StatusCodes.OK,
-            success: true,
-            message: "User logged out successfully",
-            data: result,
-        });
-    }
-)
+const verifyEmail = catchAsync(async (req: Request, res: Response) => {
+  const { email, otp } = req.body;
+  await AuthService.verifyEmail(email, otp);
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "Email verified successfully",
+  });
+});
 
 export const AuthController = {
   register,
@@ -156,4 +164,5 @@ export const AuthController = {
   getNewToken,
   changePassword,
   logOutUser,
+  verifyEmail,
 };
