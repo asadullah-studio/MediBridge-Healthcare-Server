@@ -8,13 +8,37 @@ import { sendEmail } from "../utils/email";
 
 export const auth = betterAuth({
   baseURL: envConfig.BETTER_AUTH_URL,
+  secret: envConfig.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql", // or "mysql", "sqlite", ...etc
   }),
 
+  trustedOrigins: [
+    envConfig.FRONTEND_URL,
+    envConfig.BETTER_AUTH_URL
+  ],
+
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+  },
+
+  socialProviders: {
+    google: {
+      clientId: envConfig.GOOGLE_CLIENT_ID,
+      clientSecret: envConfig.GOOGLE_CLIENT_SECRET,
+
+      mapProfileToUser: (profile) => {
+        return {
+          role: Role.PATIENT,
+          status: UserStatus.ACTIVE,
+          needPasswordChange: false,
+          emailVerified: true,
+          isDeleted: false,
+          deletedAt: null,
+        };
+      },
+    },
   },
 
   emailVerification: {
@@ -67,12 +91,12 @@ export const auth = betterAuth({
     emailOTP({
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({ email, otp, type }) {
-        if(type === "email-verification") {
+        if (type === "email-verification") {
           const user = await prisma.user.findUnique({
             where: { email },
-          })
+          });
 
-          if(user && !user.emailVerified){
+          if (user && !user.emailVerified) {
             sendEmail({
               to: email,
               subject: "Email Verification OTP",
@@ -80,15 +104,15 @@ export const auth = betterAuth({
               templateData: {
                 name: user.name,
                 otp,
-              }
-            })
+              },
+            });
           }
-        }else if(type === "forget-password") {
+        } else if (type === "forget-password") {
           const user = await prisma.user.findUnique({
             where: { email },
-          })
+          });
 
-          if(user) {
+          if (user) {
             sendEmail({
               to: email,
               subject: "Password Reset OTP",
@@ -96,14 +120,41 @@ export const auth = betterAuth({
               templateData: {
                 name: user.name,
                 otp,
-              }
-            })
+              },
+            });
           }
         }
       },
-      
-      expiresIn: 2 *60, // 2 minute in seconds
+
+      expiresIn: 2 * 60, // 2 minute in seconds
       otpLength: 6, // 6 digits
-    })
-  ]
+    }),
+  ],
+
+  // redirectURLs: {
+  //   signIn:
+  // }
+
+  advanced: {
+    useSecureCookies: false, // Set to true in production
+    cookies: {
+      state: {
+        attributes: {
+          sameSite: "none", // Set to "none" in production
+          secure: true, // Set to true in production
+          httpOnly: true,
+          path: "/",
+        },
+      },
+
+      sessionToken: {
+        attributes: {
+          sameSite: "none", // Set to "none" in production
+          secure: true, // Set to true in production
+          httpOnly: true,
+          path: "/",
+        },
+      },
+    },
+  },
 });

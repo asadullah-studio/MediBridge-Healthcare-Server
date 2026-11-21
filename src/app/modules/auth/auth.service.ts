@@ -8,7 +8,7 @@ import { IRequestUser } from "../../interface/requestUser.interface";
 import { jwtUtils } from "../../utils/jwt";
 import { envConfig } from "../../config/envConfig";
 import { JwtPayload } from "jsonwebtoken";
-import { IChangePasswordPayload } from "./auth.interface";
+import { IChangePasswordPayload, IGoogleLoginSuccessPayload } from "./auth.interface";
 
 const register = async (payload: User & { password: string }) => {
   const { name, email, password } = payload;
@@ -383,6 +383,17 @@ const resetPassword = async (
     },
   });
 
+  if (isUserExists.needPasswordChange) {
+    await prisma.user.update({
+      where: {
+        email,
+      },
+      data: {
+        needPasswordChange: false,
+      },
+    });
+  }
+
   if (result.success) {
     await prisma.session.deleteMany({
       where: {
@@ -394,6 +405,49 @@ const resetPassword = async (
   return result;
 };
 
+const googleLoginSuccess = async (session: IGoogleLoginSuccessPayload) => {
+  const isPatientExists = await prisma.patient.findUnique({
+    where: {
+      userId: session?.user.id as string,
+    },
+  });
+
+  if(!isPatientExists) {
+    await prisma.patient.create({
+      data: {
+        name: session?.user.name as string,
+        userId: session?.user.id as string,
+        email: session?.user.email as string,
+      },
+    });
+  }
+
+   const accessToken = tokenUtils.getAccessToken({
+    userId: session.user.id,
+    role: session.user.role,
+    name: session.user.name,
+    email: session.user.email,
+    status: session.user.status,
+    isDeleted: session.user.isDeleted,
+    emailVerified: session.user.emailVerified,
+  });
+
+  const refreshToken = tokenUtils.getRefreshToken({
+    userId: session.user.id,
+    role: session.user.role,
+    name: session.user.name,
+    email: session.user.email,
+    status: session.user.status,
+    isDeleted: session.user.isDeleted,
+    emailVerified: session.user.emailVerified,
+  });
+
+  return {
+    accessToken,
+    refreshToken,
+  }
+}
+
 export const AuthService = {
   register,
   login,
@@ -404,4 +458,5 @@ export const AuthService = {
   verifyEmail,
   forgotPassword,
   resetPassword,
+  googleLoginSuccess,
 };
