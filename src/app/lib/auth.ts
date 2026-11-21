@@ -83,10 +83,26 @@ export const auth = betterAuth({
               }
             })
           }
+        }else if(type === "forget-password") {
+          const user = await prisma.user.findUnique({
+            where: { email },
+          })
+
+          if(user) {
+            sendEmail({
+              to: email,
+              subject: "Password Reset OTP",
+              templateName: "forgotOtp",
+              templateData: {
+                name: user.name,
+                otp,
+              }
+            })
+          }
         }
       },
       
-      expiresIn: 60, // 1 minute in seconds
+      expiresIn: 2 *60, // 2 minute in seconds
       otpLength: 6, // 6 digits
     })
   ]

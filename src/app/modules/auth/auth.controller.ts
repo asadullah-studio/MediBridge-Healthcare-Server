@@ -157,6 +157,48 @@ const verifyEmail = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const forgetPassword = catchAsync(async (req: Request, res: Response) => {
+  const { email } = req.body;
+  const result = await AuthService.forgotPassword(email);
+
+  if (result.success) {
+    sendRes(res, {
+      httpCode: StatusCodes.OK,
+      success: true,
+      message: "Password reset OTP sent successfully",
+      data: result,
+    });
+  } else {
+    sendRes(res, {
+      httpCode: StatusCodes.BAD_REQUEST,
+      success: false,
+      message: "Failed to send password reset OTP",
+      data: result,
+    });
+  }
+});
+
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const { email, otp, newPassword } = req.body;
+  const result = await AuthService.resetPassword(email, otp, newPassword);
+
+  if (result.success) {
+    sendRes(res, {
+      httpCode: StatusCodes.OK,
+      success: true,
+      message: "Password reset successfully",
+      data: result,
+    });
+  } else {
+    sendRes(res, {
+      httpCode: StatusCodes.BAD_REQUEST,
+      success: false,
+      message: "Failed to reset password",
+      data: result,
+    });
+  }
+});
+
 export const AuthController = {
   register,
   login,
@@ -165,4 +207,6 @@ export const AuthController = {
   changePassword,
   logOutUser,
   verifyEmail,
+  forgetPassword,
+  resetPassword,
 };

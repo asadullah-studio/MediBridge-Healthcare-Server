@@ -256,6 +256,17 @@ const changePassword = async (
     });
   }
 
+  if (session.user.needPasswordChange) {
+    await prisma.user.update({
+      where: {
+        id: session.user.id,
+      },
+      data: {
+        needPasswordChange: false,
+      },
+    });
+  }
+
   const accessToken = tokenUtils.getAccessToken({
     userId: session.user.id,
     role: session.user.role,
@@ -287,31 +298,101 @@ const logOutUser = async (sessionToken: string) => {
   const result = await auth.api.signOut({
     headers: new Headers({
       Authorization: `Bearer ${sessionToken}`,
-    })
-  })
+    }),
+  });
 
   return result;
-}
+};
 
 const verifyEmail = async (email: string, otp: string) => {
   const result = await auth.api.verifyEmailOTP({
     body: {
       email,
       otp,
-    }
-  })
+    },
+  });
 
-  if(result.status && !result.user.emailVerified) {
+  if (result.status && !result.user.emailVerified) {
     await prisma.user.update({
       where: {
         email,
       },
       data: {
         emailVerified: true,
-      }
-    })
+      },
+    });
   }
-}
+};
+
+const forgotPassword = async (email: string) => {
+  const isUserExists = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (!isUserExists) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  if (!isUserExists.emailVerified) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Email not verified");
+  }
+
+  if (isUserExists.isDeleted || isUserExists.status === UserStatus.DELETED) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User is deleted");
+  }
+
+  const result = await auth.api.requestPasswordResetEmailOTP({
+    body: {
+      email,
+    },
+  });
+
+  return result;
+};
+
+const resetPassword = async (
+  email: string,
+  otp: string,
+  newPassword: string,
+) => {
+  const isUserExists = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (!isUserExists) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  if (!isUserExists.emailVerified) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Email not verified");
+  }
+
+  if (isUserExists.isDeleted || isUserExists.status === UserStatus.DELETED) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User is deleted");
+  }
+
+  const result = await auth.api.resetPasswordEmailOTP({
+    body: {
+      email,
+      otp,
+      password: newPassword,
+    },
+  });
+
+  if (result.success) {
+    await prisma.session.deleteMany({
+      where: {
+        userId: isUserExists.id,
+      },
+    });
+  }
+
+  return result;
+};
 
 export const AuthService = {
   register,
@@ -321,4 +402,6 @@ export const AuthService = {
   changePassword,
   logOutUser,
   verifyEmail,
+  forgotPassword,
+  resetPassword,
 };
