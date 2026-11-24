@@ -4,13 +4,19 @@ import { TErrorSouces } from "../interface/error.interface";
 import * as z from "zod";
 import { StatusCodes } from "http-status-codes";
 import AppError from "../errorHelpers/AppError";
+import { deleteFileFromCloudinary } from "../config/cloudinary.config";
 
-const globalErrorHandler = (
+const globalErrorHandler = async (
   err: any,
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
+
+  if(req.file) {
+    await deleteFileFromCloudinary(req.file.path);
+  }
+
   let errorSources: TErrorSouces[] = [];
   let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
   let message = "Internal Server Error";
