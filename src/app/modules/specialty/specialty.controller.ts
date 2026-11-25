@@ -7,7 +7,6 @@ import { StatusCodes } from "http-status-codes";
 const createSpecialty = catchAsync(
     async (req: Request, res: Response) => {
         const payload = req.body;
-        throw new Error("Test error");
         const result = await SpecialtyService.createSpecialty({
             ...payload,
             icon: req.file?.path

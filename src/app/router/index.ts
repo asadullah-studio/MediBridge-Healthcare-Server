@@ -5,6 +5,7 @@ import { UserRouter } from "../modules/user/user.route";
 import { DoctorRoutes } from "../modules/doctor/doctor.route";
 import { scheduleRoutes } from "../modules/schedule/schedule.route";
 import { DoctorScheduleRoutes } from "../modules/doctorSchedule/doctorSchedule.route";
+import { AppointmentRoutes } from "../modules/appointment/appointment.route";
 
 const router = Router();
 
@@ -14,6 +15,6 @@ router.use("/users", UserRouter);
 router.use("/doctors", DoctorRoutes);
 router.use("/schedules", scheduleRoutes);
 router.use("/doctor-schedules", DoctorScheduleRoutes);
-// router.use("/appointments", AppointmentRoutes)
+router.use("/appointments", AppointmentRoutes)
 
 export const AppRouter = router;
