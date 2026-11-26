@@ -5,22 +5,24 @@ import sendRes from "../../shared/sendRes";
 import { StatusCodes } from "http-status-codes";
 import { IRequestUser } from "../../interface/requestUser.interface";
 
-const updateMyProfile = catchAsync(
-    async (req: Request, res: Response) => {
-        const user = req.user;
-        const payload = req.body;
+const updateMyProfile = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const payload = req.body;
+  // throw new Error("Intentional error for testing global error handler");
 
-        const result = await PatientService.updateProfile(user as IRequestUser , payload);
+  const result = await PatientService.updateProfile(
+    user as IRequestUser,
+    payload,
+  );
 
-        sendRes(res, {
-            httpCode: StatusCodes.OK,
-            success: true,
-            message: "Profile updated successfully",
-            data: result,
-        })
-    }
-)
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "Profile updated successfully",
+    data: result,
+  });
+});
 
 export const PatientController = {
-    updateMyProfile
-}
+  updateMyProfile,
+};
