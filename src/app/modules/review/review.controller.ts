@@ -71,3 +71,12 @@ const deleteReview = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
+
+
+export const ReviewController = {
+  giveReview,
+  getAllReviews,
+  myReviews,
+  updateReview,
+  deleteReview,
+};

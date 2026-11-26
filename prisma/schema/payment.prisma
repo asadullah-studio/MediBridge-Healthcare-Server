@@ -3,6 +3,7 @@ model Payment {
     amount             Float
     transactionId      String        @unique
     status             PaymentStatus @default(UNPAID)
+    invoiceUrl         String?
     stripeEventId      String?       @unique
     paymentGatewayData Json?
     createdAt          DateTime      @default(now())
