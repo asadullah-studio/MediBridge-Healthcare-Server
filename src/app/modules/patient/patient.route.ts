@@ -1,0 +1,30 @@
+import { NextFunction, Request, Response, Router } from "express";
+import checkAuth from "../../middleware/checkAuth";
+import { Role } from "../../../generated/prisma/enums";
+import { multerUpload } from "../../config/multer.config";
+import validateRequest from "../../middleware/validateRequest";
+import { PatientValidation } from "./patient.validation";
+import { updateMyPatientProfileMiddleware } from "./patient.middlweares";
+import { PatientController } from "./patient.controller";
+
+const router = Router();
+
+router.patch(
+  "/update-my-profile",
+  checkAuth(Role.PATIENT),
+  multerUpload.fields([
+    {
+      name: "profilePhoto",
+      maxCount: 1,
+    },
+    {
+      name: "medicalReports",
+      maxCount: 5,
+    },
+  ]),
+  updateMyPatientProfileMiddleware,
+  validateRequest(PatientValidation.updatePatientProfileZodSchema),
+  PatientController.updateMyProfile,
+);
+
+export const PatientRoutes = router;
