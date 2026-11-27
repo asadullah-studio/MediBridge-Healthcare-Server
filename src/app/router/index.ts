@@ -10,6 +10,7 @@ import { PatientRoutes } from "../modules/patient/patient.route";
 import { ReviewRoute } from "../modules/review/review.route";
 import { PrescriptionRoutes } from "../modules/prescription/prescription.route";
 import { PaymentRoutes } from "../modules/payment/payment.route";
+import { StatsRoute } from "../modules/stats/stats.route";
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.use("/doctor-schedules", DoctorScheduleRoutes);
 router.use("/appointments", AppointmentRoutes);
 router.use("/prescriptions", PrescriptionRoutes);
 router.use("/reviews", ReviewRoute);
-router.use("payments", PaymentRoutes);
+router.use("/payments", PaymentRoutes);
+router.use("/stats", StatsRoute);
 
 export const AppRouter = router;
