@@ -4,8 +4,8 @@ import { envConfig } from "../../config/envConfig";
 import { StatusCodes } from "http-status-codes";
 import Stripe from "stripe";
 import { stripe } from "../../config/stripe.config";
-import { paymentService } from "./payment.service";
 import sendRes from "../../shared/sendRes";
+import { PaymentService } from "./payment.service";
 
 const handlerStripeWebhookEvent = catchAsync(
   async (req: Request, res: Response) => {
@@ -35,7 +35,7 @@ const handlerStripeWebhookEvent = catchAsync(
     }
 
     try {
-      const result = await paymentService.handleStripeWebhookEvent(event);
+      const result = await PaymentService.handlerStripeWebhookEvent(event);
 
       sendRes(res, {
         httpCode: StatusCodes.OK,
