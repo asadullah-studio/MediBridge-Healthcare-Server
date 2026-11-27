@@ -11,6 +11,7 @@ import { ReviewRoute } from "../modules/review/review.route";
 import { PrescriptionRoutes } from "../modules/prescription/prescription.route";
 import { PaymentRoutes } from "../modules/payment/payment.route";
 import { StatsRoute } from "../modules/stats/stats.route";
+import { AdminRoutes } from "../modules/admin/admin.route";
 
 const router = Router();
 
@@ -19,6 +20,7 @@ router.use("/specialties", SpecialtyRoutes);
 router.use("/users", UserRouter);
 router.use("/patients", PatientRoutes);
 router.use("/doctors", DoctorRoutes);
+router.use("/admins", AdminRoutes)
 router.use("/schedules", scheduleRoutes);
 router.use("/doctor-schedules", DoctorScheduleRoutes);
 router.use("/appointments", AppointmentRoutes);

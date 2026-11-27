@@ -47,7 +47,10 @@ const deleteAdmin = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user;
 
-  const result = await AdminService.deleteAdmin(id as string, user as IRequestUser);
+  const result = await AdminService.deleteAdmin(
+    id as string,
+    user as IRequestUser,
+  );
 
   sendRes(res, {
     httpCode: StatusCodes.OK,
@@ -57,9 +60,42 @@ const deleteAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const changeUserStatus = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+  const payload = req.body;
+
+  const result = await AdminService.changeUserStatus(
+    user as IRequestUser,
+    payload,
+  );
+
+  sendRes(res, {
+    httpCode: StatusCodes.OK,
+    success: true,
+    message: "User status changed successfully",
+    data: result,
+  });
+});
+
+const changeUserRole = catchAsync(
+    async (req: Request, res: Response) => {
+        const user = req.user;
+        const payload = req.body;
+        const result = await AdminService.changeUserRole(user as IRequestUser, payload);
+        sendRes(res, {
+            httpCode: StatusCodes.OK,
+            success: true,
+            message: "User role changed successfully",
+            data: result,
+        })
+    }
+);
+
 export const AdminController = {
   getAllAdmins,
   updateAdmin,
   deleteAdmin,
   getAdminById,
+  changeUserStatus,
+  changeUserRole,
 };
