@@ -48,6 +48,42 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
         return { message: "Appointment not found" };
       }
       let pdfBuffer: Buffer | null = null;
+      let invoiceUrl: string | null = null;
+
+      // If payment is successful, generate and upload invoice outside transaction to avoid transaction timeout
+      if (session.payment_status === "paid") {
+        try {
+          // Generate invoice PDF
+          pdfBuffer = await generateInvoicePdf({
+            invoiceId: appointment.payment?.id || paymentId,
+            patientName: appointment.patient.name,
+            patientEmail: appointment.patient.email,
+            doctorName: appointment.doctor.name,
+            appointmentDate: appointment.schedule.startDateTime.toString(),
+            amount: appointment.payment?.amount || 0,
+            transactionId: appointment.payment?.transactionId || "",
+            paymentDate: new Date().toISOString(),
+          });
+
+          // Upload PDF to Cloudinary
+          const cloudinaryResponse = await uploadFileCloudinary(
+            pdfBuffer,
+            `ph-healthcare/invoices/invoice-${paymentId}-${Date.now()}.pdf`,
+          );
+
+          invoiceUrl = cloudinaryResponse?.secure_url || null;
+
+          console.log(
+            `✅ Invoice PDF generated and uploaded for payment ${paymentId}`,
+          );
+        } catch (pdfError) {
+          console.error(
+            "❌ Error generating/uploading invoice PDF:",
+            pdfError,
+          );
+          // Continue with payment update even if PDF generation/upload fails
+        }
+      }
 
       // Update both appointment and payment in a transaction
       const result = await prisma.$transaction(async (tx) => {
@@ -62,43 +98,6 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
                 : PaymentStatus.UNPAID,
           },
         });
-
-        let invoiceUrl = null;
-
-        // If payment is successful, generate and upload invoice
-        if (session.payment_status === "paid") {
-          try {
-            // Generate invoice PDF
-            pdfBuffer = await generateInvoicePdf({
-              invoiceId: appointment.payment?.id || paymentId,
-              patientName: appointment.patient.name,
-              patientEmail: appointment.patient.email,
-              doctorName: appointment.doctor.name,
-              appointmentDate: appointment.schedule.startDateTime.toString(),
-              amount: appointment.payment?.amount || 0,
-              transactionId: appointment.payment?.transactionId || "",
-              paymentDate: new Date().toISOString(),
-            });
-
-            // Upload PDF to Cloudinary
-            const cloudinaryResponse = await uploadFileCloudinary(
-              pdfBuffer,
-              `ph-healthcare/invoices/invoice-${paymentId}-${Date.now()}.pdf`,
-            );
-
-            invoiceUrl = cloudinaryResponse?.secure_url;
-
-            console.log(
-              `✅ Invoice PDF generated and uploaded for payment ${paymentId}`,
-            );
-          } catch (pdfError) {
-            console.error(
-              "❌ Error generating/uploading invoice PDF:",
-              pdfError,
-            );
-            // Continue with payment update even if PDF generation fails
-          }
-        }
 
         const updatedPayment = await tx.payment.update({
           where: {
@@ -119,7 +118,7 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
       });
 
       // Send invoice email to patient (outside transaction to avoid blocking payment update)
-      if (session.payment_status === "paid" && result.invoiceUrl) {
+      if (session.payment_status === "paid") {
         try {
           await sendEmail({
             to: appointment.patient.email,
@@ -137,13 +136,15 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
               amount: appointment.payment?.amount || 0,
               invoiceUrl: result.invoiceUrl,
             },
-            attachments: [
-              {
-                filename: `Invoice-${paymentId}.pdf`,
-                content: pdfBuffer || Buffer.from(""), // Attach PDF if generated, else empty buffer
-                contentType: "application/pdf",
-              },
-            ],
+            attachments: pdfBuffer
+              ? [
+                  {
+                    filename: `Invoice-${paymentId}.pdf`,
+                    content: pdfBuffer,
+                    contentType: "application/pdf",
+                  },
+                ]
+              : [],
           });
 
           console.log(`✅ Invoice email sent to ${appointment.patient.email}`);
