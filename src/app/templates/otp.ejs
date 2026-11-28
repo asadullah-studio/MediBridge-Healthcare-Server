@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>MediBridge - Email Verification</title>
+  </head>
+
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f7fb;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+    "
+  >
+    <!-- Preheader -->
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+      "
+    >
+      Verify your email address to get started with MediBridge.
+    </div>
+
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #f4f7fb; padding: 35px 12px"
+    >
+      <tr>
+        <td align="center">
+          <!-- Main Container -->
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 520px;
+              background-color: #ffffff;
+              border-radius: 12px;
+              overflow: hidden;
+              border: 1px solid #e5eaf1;
+            "
+          >
+            <!-- Header -->
+            <tr>
+              <td
+                align="center"
+                style="background-color: #0f766e; padding: 28px 20px"
+              >
+                <h1
+                  style="
+                    margin: 0;
+                    color: #ffffff;
+                    font-size: 28px;
+                    font-weight: 700;
+                    letter-spacing: -0.5px;
+                  "
+                >
+                  MediBridge
+                </h1>
+
+                <p style="margin: 8px 0 0; color: #d1fae5; font-size: 13px">
+                  Connecting Healthcare, Simplifying Lives
+                </p>
+              </td>
+            </tr>
+
+            <!-- Content -->
+            <tr>
+              <td style="padding: 35px 28px 25px">
+                <h2
+                  style="
+                    margin: 0 0 16px;
+                    font-size: 23px;
+                    line-height: 1.4;
+                    color: #111827;
+                    text-align: center;
+                  "
+                >
+                  Verify Your Email Address
+                </h2>
+
+                <p
+                  style="
+                    margin: 0 0 12px;
+                    font-size: 15px;
+                    line-height: 1.7;
+                    color: #374151;
+                  "
+                >
+                  Hello <strong><%= name %></strong>,
+                </p>
+
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-size: 14px;
+                    line-height: 1.8;
+                    color: #6b7280;
+                  "
+                >
+                  Thank you for choosing MediBridge! To complete your
+                  registration and verify your email address, please use the
+                  One-Time Password (OTP) provided below.
+                </p>
+
+                <!-- OTP Box -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      style="
+                        background-color: #f0fdfa;
+                        border: 1px dashed #0f766e;
+                        border-radius: 10px;
+                        padding: 22px 12px;
+                      "
+                    >
+                      <p
+                        style="
+                          margin: 0 0 12px;
+                          color: #0f766e;
+                          font-size: 12px;
+                          font-weight: 700;
+                          letter-spacing: 2px;
+                          text-transform: uppercase;
+                        "
+                      >
+                        Your Verification Code
+                      </p>
+
+                      <p
+                        style="
+                          margin: 0;
+                          color: #115e59;
+                          font-size: 34px;
+                          font-weight: 700;
+                          letter-spacing: 9px;
+                          font-family: monospace;
+                        "
+                      >
+                        <%= otp %>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <p
+                  style="
+                    margin: 24px 0 12px;
+                    font-size: 13px;
+                    line-height: 1.7;
+                    color: #6b7280;
+                    text-align: center;
+                  "
+                >
+                  Enter this code on the MediBridge verification page to
+                  complete your email verification.
+                </p>
+
+                <!-- Security Notice -->
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="
+                    background-color: #fff7ed;
+                    border-left: 3px solid #f59e0b;
+                    margin-top: 22px;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 14px 16px">
+                      <p
+                        style="
+                          margin: 0;
+                          color: #92400e;
+                          font-size: 13px;
+                          line-height: 1.7;
+                        "
+                      >
+                        <strong>Security Notice:</strong>
+                        Never share your verification code with anyone.
+                        MediBridge will never ask you to share your OTP.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <p
+                  style="
+                    margin: 24px 0 0;
+                    color: #6b7280;
+                    font-size: 13px;
+                    line-height: 1.7;
+                  "
+                >
+                  If you did not create an account on MediBridge, you can safely
+                  ignore this email.
+                </p>
+
+                <p
+                  style="
+                    margin: 22px 0 0;
+                    color: #374151;
+                    font-size: 14px;
+                    line-height: 1.7;
+                  "
+                >
+                  Best regards,<br />
+                  <strong style="color: #0f766e"> MediBridge Team </strong>
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                align="center"
+                style="
+                  background-color: #f9fafb;
+                  border-top: 1px solid #e5e7eb;
+                  padding: 20px 15px;
+                "
+              >
+                <p
+                  style="
+                    margin: 0;
+                    color: #9ca3af;
+                    font-size: 12px;
+                    line-height: 1.7;
+                  "
+                >
+                  &copy; <%= new Date().getFullYear() %> MediBridge. All rights
+                  reserved.
+                </p>
+
+                <p style="margin: 6px 0 0; color: #9ca3af; font-size: 11px">
+                  This is an automated email. Please do not reply.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
