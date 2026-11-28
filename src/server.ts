@@ -1,8 +1,10 @@
 import app from "./app";
 import { envConfig } from "./app/config/envConfig";
+import { seedSuperAdmin } from "./app/utils/seed";
 
 const bootstrap = async () => {
   try {
+    await seedSuperAdmin();
     app.listen(envConfig.PORT, () => {
       console.log(`Server is running on port ${envConfig.PORT}`);
     });

@@ -5,14 +5,21 @@ interface IResponse<T> {
     success: boolean;
     message: string;
     data?: T;
+    meta ?: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    }
 }
 
 const sendRes = <T>(res: Response, payload: IResponse<T>): void => {
-    const { httpCode, success, message, data } = payload;
+    const { httpCode, success, message, data, meta } = payload;
     res.status(httpCode).json({
         success,
         message,
-        data
+        data,
+        meta
     });
 }
 

@@ -10,6 +10,7 @@
     "migrate": "prisma migrate dev",
     "generate": "prisma generate",
     "studio": "prisma studio",
+    "stripe:webhook": "stripe listen --all-snapshot --forward-to localhost:5000/webhook",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -19,23 +20,25 @@
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
+    "@types/date-fns": "^2.5.3",
+    "@types/ejs": "^3.1.5",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1",
+    "@types/qs": "^6.15.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@types/ejs": "^3.1.5",
-    "@types/multer": "^2.3.0",
-    "@types/qs": "^6.15.1",
+    "@stripe/cli": "^1.55.14",
     "better-auth": "^1.7.25",
     "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
@@ -43,9 +46,13 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "multer-storage-cloudinary": "^4.0.0",
+    "node-cron": "^4.6.0",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "qs": "^6.17.1",
-    "tsx": "^4.23.15"
+    "stripe": "^23.2.0",
+    "tsx": "^4.23.15",
+    "uuid": "^14.0.3"
   }
 }
