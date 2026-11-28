@@ -42,7 +42,7 @@ export const generateInvoicePdf = async (data: InvoiceData): Promise<Buffer> => 
             doc
                 .fontSize(10)
                 .font('Helvetica')
-                .text('PH Healthcare Services', {
+                .text('MediBridge Health Services', {
                     align: 'center',
                 });
             doc.text('Your Health, Our Priority', { align: 'center' });
@@ -139,13 +139,13 @@ export const generateInvoicePdf = async (data: InvoiceData): Promise<Buffer> => 
 
             // Footer
             doc.fontSize(9).font('Helvetica').text(
-                'Thank you for choosing PH Healthcare. This is an electronically generated invoice.',
+                'Thank you for choosing MediBridge Healthcare. This is an electronically generated invoice.',
                 {
                     align: 'center',
                 }
             );
 
-            doc.text('If you have any questions, please contact us at support@ph-healthcare.com', {
+            doc.text('If you have any questions, please contact us at support@medibridge.com', {
                 align: 'center',
             });
 

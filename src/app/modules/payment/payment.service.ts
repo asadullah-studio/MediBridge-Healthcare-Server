@@ -26,7 +26,7 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
       const paymentId = session.metadata?.paymentId;
 
       if (!appointmentId || !paymentId) {
-        console.error("⚠️ Missing metadata in webhook event");
+        console.error("Missing metadata in webhook event");
         return { message: "Missing metadata" };
       }
 
@@ -43,7 +43,7 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
 
       if (!appointment) {
         console.error(
-          `⚠️ Appointment ${appointmentId} not found. Payment may be for expired appointment.`,
+          `Appointment ${appointmentId} not found. Payment may be for expired appointment.`,
         );
         return { message: "Appointment not found" };
       }
@@ -68,7 +68,7 @@ const handlerStripeWebhookEvent = async (event: Stripe.Event) => {
           // Upload PDF to Cloudinary
           const cloudinaryResponse = await uploadFileCloudinary(
             pdfBuffer,
-            `ph-healthcare/invoices/invoice-${paymentId}-${Date.now()}.pdf`,
+            `medibridge/invoices/invoice-${paymentId}-${Date.now()}.pdf`,
           );
 
           invoiceUrl = cloudinaryResponse?.secure_url || null;

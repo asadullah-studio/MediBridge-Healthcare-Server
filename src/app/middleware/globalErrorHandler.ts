@@ -1,11 +1,18 @@
 import { NextFunction, Request, Response } from "express";
 import { envConfig } from "../config/envConfig";
-import { TErrorSouces } from "../interface/error.interface";
 import * as z from "zod";
 import { StatusCodes } from "http-status-codes";
 import AppError from "../errorHelpers/AppError";
-import { deleteFileFromCloudinary } from "../config/cloudinary.config";
 import { deleteUploadedFilesFromGlobalErrorHandler } from "../utils/deleteUploadedFilesFromGlobalErrorHandler";
+import { Prisma } from "../../generated/prisma/client";
+import {
+  handlePrismaClientKnownRequestError,
+  handlePrismaClientUnknownRequestError,
+  handlePrismaClientValidationError,
+  handlerPrismaClientInitializationError,
+  handlerPrismaClientRustPanicError,
+} from "../errorHelpers/handlePrismaErrors";
+import { TErrorSources } from "../interface/error.interface";
 
 const globalErrorHandler = async (
   err: any,
@@ -13,15 +20,44 @@ const globalErrorHandler = async (
   res: Response,
   next: NextFunction,
 ) => {
-
   await deleteUploadedFilesFromGlobalErrorHandler(req);
 
-  let errorSources: TErrorSouces[] = [];
+  let errorSources: TErrorSources[] = [];
   let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
   let message = "Internal Server Error";
   let stack: string | undefined = undefined;
 
-  if (err instanceof z.ZodError) {
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    const simplifiedError = handlePrismaClientKnownRequestError(err);
+    statusCode = simplifiedError.statusCode as number;
+    message = simplifiedError.message;
+    errorSources = simplifiedError.errorSources;
+    stack = simplifiedError.stack;
+  } else if (err instanceof Prisma.PrismaClientUnknownRequestError) {
+    const simplifiedError = handlePrismaClientUnknownRequestError(err);
+    statusCode = simplifiedError.statusCode as number;
+    message = simplifiedError.message;
+    errorSources = simplifiedError.errorSources;
+    stack = simplifiedError.stack;
+  } else if (err instanceof Prisma.PrismaClientValidationError) {
+    const simplifiedError = handlePrismaClientValidationError(err);
+    statusCode = simplifiedError.statusCode as number;
+    message = simplifiedError.message;
+    errorSources = [...simplifiedError.errorSources];
+    stack = err.stack;
+  } else if (err instanceof Prisma.PrismaClientRustPanicError) {
+    const simplifiedError = handlerPrismaClientRustPanicError();
+    statusCode = simplifiedError.statusCode as number;
+    message = simplifiedError.message;
+    errorSources = [...simplifiedError.errorSources];
+    stack = err.stack;
+  } else if (err instanceof Prisma.PrismaClientInitializationError) {
+    const simplifiedError = handlerPrismaClientInitializationError(err);
+    statusCode = simplifiedError.statusCode as number;
+    message = simplifiedError.message;
+    errorSources = [...simplifiedError.errorSources];
+    stack = err.stack;
+  } else if (err instanceof z.ZodError) {
     statusCode = StatusCodes.BAD_REQUEST;
     message = "Zod validation error";
     err.issues.forEach((issue) => {
