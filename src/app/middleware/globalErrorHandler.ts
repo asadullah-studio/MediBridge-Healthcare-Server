@@ -5,6 +5,7 @@ import * as z from "zod";
 import { StatusCodes } from "http-status-codes";
 import AppError from "../errorHelpers/AppError";
 import { deleteFileFromCloudinary } from "../config/cloudinary.config";
+import { deleteUploadedFilesFromGlobalErrorHandler } from "../utils/deleteUploadedFilesFromGlobalErrorHandler";
 
 const globalErrorHandler = async (
   err: any,
@@ -13,9 +14,7 @@ const globalErrorHandler = async (
   next: NextFunction,
 ) => {
 
-  if(req.file) {
-    await deleteFileFromCloudinary(req.file.path);
-  }
+  await deleteUploadedFilesFromGlobalErrorHandler(req);
 
   let errorSources: TErrorSouces[] = [];
   let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;

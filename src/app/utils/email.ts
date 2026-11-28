@@ -22,7 +22,7 @@ interface SendEmailOptions {
   templateData: Record<string, any>;
   attachments?: {
     filename: string;
-    path: string;
+    path?: string;
     contentType?: string;
     content: Buffer | string;
   }[];
