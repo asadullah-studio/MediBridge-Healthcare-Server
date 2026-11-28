@@ -3,10 +3,12 @@ import catchAsync from "../../shared/catchAsync";
 import sendRes from "../../shared/sendRes";
 import { StatusCodes } from "http-status-codes";
 import { doctorService } from "./doctor.service";
+import { IQueryParams } from "../../interface/query.interface";
 
 const getAllDoctors = catchAsync(
     async (req: Request, res: Response) => {
-        const result = await doctorService.getAllDoctors();
+        const { query } = req;
+        const result = await doctorService.getAllDoctors(query as IQueryParams);
 
         sendRes(res, {
             httpCode: StatusCodes.CREATED,

@@ -3,20 +3,55 @@ import AppError from "../../errorHelpers/AppError";
 import { prisma } from "../../lib/prisma";
 import { IUpdateDoctorPayload } from "./doctor.interface";
 import { UserStatus } from "../../../generated/prisma/enums";
+import { QueryBuilder } from "../../utils/queryBuilder";
+import { Doctor, Prisma } from "../../../generated/prisma/client";
+import { IQueryParams } from "../../interface/query.interface";
+import { doctorFilterableFields, doctorIncludeConfig, doctorSearchableFields } from "./doctor.constant";
 
-const getAllDoctors = async () => {
-    const doctors = await prisma.doctor.findMany({
-        include: {
+const getAllDoctors = async (query: IQueryParams) => {
+    // const doctors = await prisma.doctor.findMany({
+    //     include: {
+    //         user: true,
+    //         specialties: {
+    //             select: {
+    //                 specialty: true
+    //             }
+    //         }
+    //     }
+    // })
+
+    // return doctors;
+
+    const queryBuilder = new QueryBuilder<Doctor, Prisma.DoctorWhereInput, Prisma.DoctorInclude>(
+        prisma.doctor,
+        query,
+        {
+            searchableFields: doctorSearchableFields,
+            filterableFields: doctorFilterableFields
+        }
+    )
+
+    const result = await queryBuilder
+        .search()
+        .filter()
+        .where({
+            isDeleted: false
+        })
+        .include({
             user: true,
             specialties: {
-                select: {
+                include: {
                     specialty: true
                 }
             }
-        }
-    })
+        })
+        .dynamicInclude(doctorIncludeConfig)
+        .paginate()
+        .sort()
+        .fields()
+        .execute()
 
-    return doctors;
+    return result;
 }
 
 const getDoctorById = async (id: string) => {
